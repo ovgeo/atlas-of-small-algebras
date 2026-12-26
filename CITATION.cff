@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this atlas, please cite it as below."
+type: dataset
+title: "Atlas of small algebras"
+abstract: "29,285 finite algebras up to isomorphism, with 21 properties of the varieties they generate, and the theorems that connect these properties."
+version: 1.0.0
+date-released: 2026-12-26
+license: MIT
+url: "https://ovgeo.github.io/atlas-of-small-algebras/"
+repository-code: "https://github.com/ovgeo/atlas-of-small-algebras"
+authors:
+  - family-names: "Öztürk"
+    given-names: "İhsan Övge"
+keywords:
+  - universal algebra
+  - algebraic logic
+  - finite algebras
+  - varieties

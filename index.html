@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Atlas of small algebras</title>
+<meta name="description" content="29,285 finite algebras up to isomorphism, with 21 properties of the varieties they generate, and the theorems that connect these properties.">
 <meta name="claude:search" content="A searchable catalogue of small finite algebras and the properties of the varieties they generate, for universal algebra and algebraic logic. Pick properties to require or exclude and get the smallest example, the theorems that rule it out, or the answer that it is open here. It has an implication map, a list of open combinations and the sources, in black, white and yellow.">
 <style>
 @font-face{font-family:"Hanken Grotesk";font-weight:400;font-display:swap;src:url(fonts/hanken-grotesk-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+1D00-1DBF,U+1E00-1E9F}
@@ -15,14 +16,14 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk","Math signs",system-ui,sans-serif;overflow-x:clip}
 .in{max-width:1180px;margin:auto;padding-inline:max(4vw,16px)}[hidden]{display:none!important}
 h1{font-size:clamp(28px,4.4vw,40px);line-height:1.05;font-weight:500;margin:0}h2{font-size:clamp(22px,3vw,29px);line-height:1.12;font-weight:500;margin:0 0 10px}h3{font-size:16px;font-weight:700;margin:22px 0 8px}
-p{max-width:68ch;margin:0 0 12px}.sm{font-size:14px;color:var(--mid)}a{color:inherit;text-underline-offset:3px}
+p{max-width:68ch;margin:0 0 12px}.sm{font-size:14px;color:var(--mid)}.btn{display:inline-flex;align-items:center;min-height:44px;padding:6px 12px;border:1px solid var(--ink);text-decoration:none}.btn:hover{background:var(--ink);color:var(--bg)}a{color:inherit;text-underline-offset:3px}
 button,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:0;min-height:44px;padding:6px 12px;cursor:pointer}button:hover,select:hover{border-color:var(--ink)}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.scroll{overflow-x:auto}
 button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <header class="in" style="padding-top:clamp(20px,3vw,36px)"><h1>Atlas of small algebras</h1>
-<p style="margin:8px 0 16px;color:var(--mid)"><span id="total">29,285</span> finite algebras, and what is known about the varieties they generate</p></header>
+<p style="margin:8px 0 16px;color:var(--mid)"><span id="total">29,285</span> finite algebras, and what is known about the varieties they generate. To calculate with your own algebras, use the <a href="https://ovgeo.github.io/finite-algebra-workbench/">Finite algebra workbench</a>.</p></header>
 <style>nav{display:flex;gap:4px;border-bottom:2px solid var(--ink);margin-bottom:22px;overflow-x:auto}nav a{flex:none;padding:10px 14px;min-height:44px;text-decoration:none}nav a[aria-current]{background:var(--ink);color:var(--bg)}</style>
 <div class="in"><nav aria-label="Sections"><a href="#search">Search</a><a href="#map">Implications</a><a href="#open">Open here</a><a href="#about">Contents and sources</a></nav></div>
 
@@ -72,9 +73,9 @@ details{margin:6px 0}summary{cursor:pointer;min-height:36px;padding:6px 0}.pl{ma
 <h3>How the verdicts were reached</h3>
 <p>The engine of the <a href="https://ovgeo.github.io/finite-algebra-workbench/">Finite algebra workbench</a> decided each property of V(𝔄) for each algebra. Then the theorems were applied to fill in what follows. A value that neither settles stays undecided and is never counted as an example.</p>
 <p>No theorem in the list is contradicted by any algebra. For some of them this says little, because the engine uses the same theorem: transferable injections, strong amalgamation and equational definability are worked out from their parts, and the amalgamation property uses its link with the CEP.</p>
-<p>The amalgamation property, surjective epimorphisms and the CEP of V(𝔄) are decided only for congruence distributive varieties, and in the few other cases that a theorem covers. For algebras that the engine left open or could not finish, a second program or a <a href="https://github.com/ovgeo/atlas-of-small-algebras/blob/main/PROOFS.md">written proof</a> decided them. These proofs have not been peer reviewed either. The program has not been peer reviewed. Before you use an example in a paper, open it in the workbench and check the reason given there.</p>
+<p>The engine decides the amalgamation property, surjective epimorphisms and the congruence extension property of V(𝔄) for congruence distributive varieties, for abelian varieties with a Maltsev term, and in the few other cases that a theorem covers. For many other algebras a search found a small member of V(𝔄) in which the property fails, which decides it. If the search found nothing, the property stays undecided. For some algebras that the engine left open or could not finish, a second program or a <a href="https://github.com/ovgeo/atlas-of-small-algebras/blob/main/PROOFS.md">written proof</a> decided them. These proofs have not been peer reviewed either. The program has not been peer reviewed. Before you use an example in a paper, open it in the workbench and check the reason given there.</p>
 <h3>The properties</h3><dl class="def" id="defs"></dl></div>
 <div><h2>Theorems used</h2><p>V(𝔄) is generated by one finite algebra with finitely many operations. Several of these need that. Where no source is named, the short argument is the whole proof and was written for this page. The numbers for Burris–Sankappanavar and Bergman were checked against the books, and the papers through their online texts or abstracts. A yellow label marks what has only been checked at second hand.</p><div id="ths"></div></div></div></section>
-</main><footer class="in" style="padding-block:40px 28px"></footer>
+</main><footer class="in" style="padding-block:40px 28px"><p class="sm">Atlas of small algebras by İhsan Övge Öztürk. Built with Claude. <a href="https://github.com/ovgeo/atlas-of-small-algebras">Code, data and citation</a>. <a href="https://github.com/ovgeo/atlas-of-small-algebras/issues">Report a problem</a>.</p></footer>
 <script src="theorems.js"></script><script src="atlas.js"></script><script src="page.js"></script>
 </body></html>

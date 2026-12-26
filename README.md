@@ -2,7 +2,7 @@
 
 29,285 finite algebras up to isomorphism, with 21 properties of the variety each one generates, the theorems that connect these properties, and the combinations that neither an example nor a theorem settles.
 
-Open `index.html` through a web server (for example `python3 -m http.server`).
+The atlas is at https://ovgeo.github.io/atlas-of-small-algebras/. To run your own copy, open `index.html` through a web server (for example `python3 -m http.server`).
 
 | File | Contents |
 | --- | --- |
@@ -36,3 +36,7 @@ node built.js      # finite facts used in PROOFS.md
 ## How far to trust it
 
 The program has not been peer reviewed. "Open here" means only that no algebra in the atlas is an example and no theorem in the list excludes one. The theorem numbers for Burris-Sankappanavar and Bergman have been checked against the books, and the papers through their online texts or abstracts. Numbers for Hobby-McKenzie, and Köhler-Pigozzi 1980, have only been checked at second hand; `theorems.js` marks each one.
+
+## Licence
+
+The code and the data are under the MIT licence (`LICENSE`). The fonts in `fonts/` are under the SIL Open Font License (`fonts/OFL.txt`). To cite the atlas, use `CITATION.cff`.
