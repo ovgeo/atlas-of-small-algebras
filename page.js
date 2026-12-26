@@ -11,16 +11,28 @@ const bits = (l) => l.reduce((s, k) => s | (BIT[k] || 0), 0);
 const fits = (p, y, n, xs) => (p.y & y) === y && (p.n & n) === n && xs.every(([i, c]) => p.x[i] === c);
 const may = (p, y, n, xs) => !(p.n & y) && !(p.y & n) && xs.every(([i, c]) => p.x[i] === c || p.x[i] === '-');
 const extras = (s) => [...s.y.filter((k) => k in XI).map((k) => [XI[k], 'y']), ...s.n.filter((k) => k in XI).map((k) => [XI[k], 'n'])];
+// algebras whose product has the properties y and lacks n, each as small as possible, or null
+function product(y, n) { const o = pats.map((_, i) => i).filter((i) => stat[i].c).sort((a, b) => stat[a].min - stat[b].min), f = factors(o.map((i) => [pats[i].y, pats[i].n]), y, n); return f && f.length > 1 ? f.map((j) => alg.filter((r) => r.p === o[j]).reduce((a, b) => (b.n < a.n ? b : a))) : null; }
 // t: excluded by a theorem, e: there is an example, g: neither
 function status(y, n) {
   if (!consistent(y, n)) return { s: 't' };
   let c = 0, min = 99, u = 0;
   pats.forEach((p, i) => { if (fits(p, y, n, [])) { c += stat[i].c; min = Math.min(min, stat[i].min); } else if (may(p, y, n, [])) u += stat[i].c; });
-  return c ? { s: 'e', c, min } : { s: 'g', u };
+  if (c) return { s: 'e', c, min }; const f = product(y, n); return f ? { s: 'e', c: 0, min: '×', f } : { s: 'g', u };
 }
 const say = (y, n) => ((l) => l.map((s, i) => (i ? low(s) : s)).join(', '))([...y.map((k) => (P[k] ? P[k][1] : EXTRA.find((e) => e[0] === k)[1])), ...n.map((k) => 'not ' + low(P[k] ? P[k][1] : EXTRA.find((e) => e[0] === k)[1]))]);
-const theoremHtml = (i) => { const [p, c, src, url, arg] = THEOREMS[i], nm = (k) => (P[k] ? low(P[k][1]) : low(HB[k])); const t = p.split(' ').map(nm).join(' and ');
-  return `<div class="th"><p>${esc(t[0].toUpperCase() + t.slice(1))} ${c ? '⇒ ' + esc(nm(c)) : 'exclude each other'}</p>${arg ? `<p class="sm">${esc(arg)}</p>` : ''}${src ? `<p class="sm">${url ? `<a href="${esc(url)}">${esc(src)}</a>` : esc(src)}</p>` : ''}</div>`; };
+const theoremHtml = (i) => { const [p, c, src, url, arg, todo] = THEOREMS[i], nm = (k) => (k[0] === '−' ? 'not ' + nm(k.slice(1)) : P[k] ? low(P[k][1]) : low(HB[k])); const t = p.split(' ').map(nm).join(' and ');
+  return `<div class="th"><p>${esc(t[0].toUpperCase() + t.slice(1))} ${c ? '⇒ ' + esc(nm(c)) : 'exclude each other'}</p>${arg ? `<p class="sm">${esc(arg)}</p>` : ''}${src ? `<p class="sm">${url ? `<a href="${esc(url)}">${esc(src)}</a>` : esc(src)}</p>` : ''}${todo ? `<p class="sm"><span class="tag gap">Still to check in the book</span> ${esc(todo)}</p>` : ''}</div>`; };
+
+const ABOUT = [
+  'The subsets of {a, b}, with the empty set doubled to 0 and 1. The elements 2, 3, 4 are {a}, {b}, {a, b}. m is a majority operation, and s(x,y,z,w) = z if x ≠ y and z, w are in {0, 1}, and w otherwise.',
+  'The subsets of {a, b}, with three copies 0, 1, 2 of the empty set. The elements 3, 4, 5 are {a}, {b}, {a, b}. m is a majority operation. If x and y are different copies of the empty set, t(x,y,w) is the third copy and s(x,y,z,w) = z. Otherwise both have the value w.',
+  'The atoms are 1 to 4. t(x,y,z,w) is the fourth atom if x, y, z are three different atoms, and w otherwise.',
+  'The subsets of {1, 2, 3}, with the empty set doubled to 0 and 1. The nonempty subsets are constants, m is a 4-ary near-unanimity operation, and s(x,y,z,w) = z if x ≠ y and z, w are in {0, 1}, and w otherwise.',
+  'The lattice 2×2 with each atom replaced by a block of four elements. c exchanges the two middle elements of a block. If x ≠ y are in one block, p(x,y,z) and q(x,y,z) are the least and the greatest element of the block of z. If x ≠ y and z, w are in one block, s(x,y,z,w) = z. Otherwise the last argument is returned.',
+  'The lattice 2×2 with a new top 4. g(x,y,4) is the Heyting implication, and g(x,y,z) for other z is the Boolean implication of 2×2, with 4 read as 3.',
+  'The subsets of {1, 2, 3}, with three copies 0, 1, 2 of the empty set. The nonempty subsets are constants, m is a 4-ary near-unanimity operation. If x and y are different copies of the empty set, t(x,y,w) is the third copy and s(x,y,z,w) = z. Otherwise both have the value w.'];
+const PROOFS = 'https://github.com/ovgeo/atlas-of-small-algebras/blob/main/PROOFS.md';
 
 /* ---------- one algebra ---------- */
 const FIX = { chain3: 2, bao4: 5, modal: 5, mono: 5 };
@@ -32,6 +44,7 @@ function full(r) { // the algebra with all its operations
 }
 function table(A, o) { const L = A.labels || rg(A.n), n = A.n;
   if (o.ar === 0) return `<div><p class="pl">${esc(o.name)} = ${L[o.t[0]]}</p></div>`;
+  if (o.ar > 2) return '';
   if (o.ar === 1) return `<div><table class="op"><tr><th>x</th>${rg(n).map((x) => `<th>${L[x]}</th>`).join('')}</tr><tr><th>${esc(o.name)}${/^[a-z]+$/.test(o.name) ? '(x)' : 'x'}</th>${rg(n).map((x) => `<td>${L[o.t[x]]}</td>`).join('')}</tr></table></div>`;
   return `<div><table class="op"><tr><th>${esc(o.name)}</th>${rg(n).map((y) => `<th>${L[y]}</th>`).join('')}</tr>${rg(n).map((x) => `<tr><th>${L[x]}</th>${rg(n).map((y) => `<td>${L[o.t[x * n + y]]}</td>`).join('')}</tr>`).join('')}</table></div>`; }
 function hasse(A) { const n = A.n, m = A.ops.find((o) => o.name === '∧'), b = A.ops.find((o) => o.name === 'b'), le = (x, y) => (m ? m.t[x * n + y] === x : b.t[(x * n + y) * n + y] === x), lt = (x, y) => x !== y && le(x, y);
@@ -44,12 +57,13 @@ function draw(r) { const A = full(r), k = r.k; let lead = '', o = A.ops, d = '';
     if (k === 'modal') { const e = at.flatMap((x, i) => at.flatMap((y, j) => ((f.t[1 << j] >> i) & 1 ? [x + '→' + y] : []))); lead += ` ◇ comes from the frame with ${e.length ? 'the arrows ' + e.join(', ') : 'no arrows'}.`; if (A.n > 8) o = []; } }
   else if (k === 'chain3') { lead = 'On the chain 0 < 1 < 2.'; o = [o[2]]; }
   else if (['lattice', 'latunary', 'flew', 'baker'].includes(k)) { d = hasse(A); o = o.slice(2); if (k === 'baker') { o = []; lead = 'b(x,y,z) = x∧(y∨z) in this lattice.'; } if (k === 'flew') o = o.slice(0, 2); }
+  else if (k === 'built') { lead = ABOUT[r.i]; o = o.filter((x) => x.ar && x.ar < 3); }
   else if (A.n > 8) { o = []; lead = `${A.n} elements. The tables are in the workbench.`; }
-  return `${lead ? `<p class="pl">${lead}</p>` : ''}<div class="ops">${d}${o.map((x) => table(A, x)).join('')}</div>`; }
+  return `${lead ? `<p class="pl">${lead}${k === 'built' ? ` <a href="${PROOFS}">Proofs</a>` : ''}</p>` : ''}<div class="ops">${d}${o.map((x) => table(A, x)).join('')}</div>`; }
 function profile(r) { const p = pats[r.p], yes = [], no = [], un = []; for (const [k, name] of PROPS) { const f = (p.ry | p.rn) & BIT[k] ? '' : '*'; (p.y & BIT[k] ? yes : p.n & BIT[k] ? no : un).push(low(name) + (p.y & BIT[k] || p.n & BIT[k] ? f : '')); }
   for (const [k, name] of EXTRA) { const v = k === 'sm' ? (p.y & BIT.sm ? 'y' : 'n') : p.x[XI[k]]; (v === 'y' ? yes : v === 'n' ? no : un).push(name); }
   const all = [...yes, ...no].some((s) => s.endsWith('*'));
-  return `<p class="pl"><b>Holds:</b> ${yes.map(esc).join(', ') || 'none'}</p><p class="pl"><b>Fails:</b> ${no.map(esc).join(', ') || 'none'}</p>${un.length ? `<p class="pl"><b>Undecided:</b> ${un.map(esc).join(', ')}</p>` : ''}${all ? '<p class="sm">* follows from the theorems; the engine did not decide it directly.</p>' : ''}`; }
+  return `<p class="pl"><b>Holds:</b> ${yes.map(esc).join(', ') || 'none'}</p><p class="pl"><b>Fails:</b> ${no.map(esc).join(', ') || 'none'}</p>${un.length ? `<p class="pl"><b>Undecided:</b> ${un.map(esc).join(', ')}</p>` : ''}${all ? '<p class="sm">* follows from the theorems; it was not decided directly.</p>' : ''}`; }
 const card = (r) => `<div class="card"><h3>${esc(r.name || KI[r.k].title + ', no. ' + num(r.i + 1))}</h3><p class="sm" style="margin:0">${r.n} elements${r.name ? '' : ', ' + esc(KI[r.k].desc)}</p>${draw(r)}<details><summary>All its properties</summary>${profile(r)}</details><p class="pl"><a data-w="${r.id}" href="https://ovgeo.github.io/finite-algebra-workbench/">Open in the workbench, with reasons</a></p></div>`;
 
 /* ---------- links that the workbench can read ---------- */
@@ -62,7 +76,7 @@ async function link(r) { const A = full(r), d = { m: 'Atlas: ' + A.name, n: A.n,
 const wire = (el) => el.querySelectorAll('a[data-w]').forEach((a) => link(alg[+a.dataset.w]).then((u) => (a.href = u)).catch(() => {}));
 
 /* ---------- search ---------- */
-const PRESET = [['Deduction theorem and Beth, no amalgamation', 'edpc es', 'ap'], ['Arithmetical and Beth, no CEP', 'ar es', 'cep'], ['Amalgamation, no Beth', 'ap', 'es'], ['Discriminator, no amalgamation', 'dv', 'ap'], ['Congruence distributive and AP, no CEP', 'cd ap', 'cep'], ['n-permutable, not modular', 'np', 'cm'], ['Beth, not arithmetical', 'cd es', 'ar']];
+const PRESET = [['Deduction theorem and Beth, no amalgamation', 'edpc es', 'ap'], ['Arithmetical and Beth, no CEP', 'ar es', 'cep'], ['Amalgamation, no Beth', 'ap', 'es'], ['Discriminator, no amalgamation', 'dv', 'ap'], ['Congruence distributive and AP, no CEP', 'cd ap', 'cep'], ['n-permutable, not modular', 'np', 'cm'], ['Beth, not arithmetical', 'cd es', 'ar'], ['Amalgamation, SI not closed under subalgebras', 'cd ap', 'cl']];
 const chip = ([k, name]) => { const s = st.y.includes(k) ? 'y' : st.n.includes(k) ? 'n' : ''; return `<button data-k="${k}" data-s="${s}" aria-label="${esc(name)}: ${s === 'y' ? 'must hold' : s === 'n' ? 'must fail' : 'any'}"><span class="lg">${esc(name)}</span><span class="st" aria-hidden="true">${esc((P[k] && P[k][2]) || name.replace('subdirectly irreducible', 'SI').replace('structurally complete', 'SC'))}</span></button>`; };
 function answer() {
   $('props').innerHTML = [...PROPS, ...EXTRA].map(chip).join('');
@@ -75,6 +89,7 @@ function answer() {
   const where = K ? 'among ' + low(KI[K].title) : 'in the atlas', by = {}; hit.forEach((r) => (by[r.k] = (by[r.k] || 0) + 1));
   let h;
   if (hit.length) h = `<div class="ver"><span class="tag ex">Example</span><b style="margin-top:8px">${hit.length === 1 ? 'One algebra' : num(hit.length) + ' algebras'} ${where}, the smallest with ${hit[0].n} elements</b><p>${esc(q)}.</p>${K ? '' : `<p class="sm">${Object.entries(by).map(([k, c]) => `${esc(KI[k].title)} ${num(c)}`).join(', ')}</p>`}</div>`;
+  else if (!K && !xs.length && product(y, n)) { const F = product(y, n); $('answer').innerHTML = `<div class="ver"><span class="tag ex">Example</span><b style="margin-top:8px">A product of ${F.length} algebras</b><p>${esc(q)}.</p><p>No single algebra of the atlas does this, but 𝔄⊗𝔅 does, the algebra on A×B with the operations of each factor on its own coordinate and d((a,b),(a′,b′)) = (a,b′). It has a property other than minimality exactly when all its factors have it, and it is never minimal.</p></div><h3>The factors</h3>${F.map(card).join('')}`; wire(A); return; }
   else { const anywhere = K && alg.some((r) => pf[r.p] === 2); h = `<div class="ver"><span class="tag gap">${anywhere ? 'None of this kind' : 'Open here'}</span><b style="margin-top:8px">${anywhere ? 'There is no example ' + where : 'No example, and no theorem in the list that excludes one'}</b><p>${esc(q)}.</p><p>${un.length ? `${un.length === 1 ? 'One algebra' : num(un.length) + ' algebras'} ${where} could still be an example, because some of the properties are undecided for ${un.length === 1 ? 'it' : 'them'}.` : `Every algebra ${where} fails at least one of these conditions.`}</p></div>`; }
   const list = hit.length ? hit : un;
   h += `${!hit.length && un.length ? '<h3>Candidates, not examples</h3>' : ''}${list.slice(0, shown).map(card).join('')}${list.length > shown ? `<button id="more">Show ${Math.min(10, list.length - shown)} more of ${num(list.length - shown)}</button>` : ''}`;
@@ -97,18 +112,18 @@ function map() {
   $('grid').innerHTML = `<thead><tr><th></th>${L.map((q) => `<th><span>${esc(P[q][2])}</span></th>`).join('')}</tr></thead><tbody>${L.map((p) => `<tr><th title="${esc(P[p][1])}">${esc(P[p][2])}</th>${L.map((q) => c(p, q)).join('')}</tr>`).join('')}</tbody>`;
   if (!cell || !L.includes(cell[0]) || !L.includes(cell[1])) { $('cell').innerHTML = '<p style="margin:0">Tap a square to see the theorem or the example.</p>'; return; }
   const [p, q] = cell, s = status(by | BIT[p], BIT[q]), head = `${esc(P[p][1])} ⇒ ${esc(low(P[q][1]))}`;
-  $('cell').innerHTML = s.s === 't' ? `<b>${head}</b><p>Yes. ${reasons(by | BIT[p], BIT[q]).map((i) => esc(THEOREMS[i][2] || 'short argument')).join('; ')}</p><button data-go>Show the theorems</button>` : s.s === 'e' ? `<b>${head}?</b><p>No. ${s.c === 1 ? 'One algebra has' : num(s.c) + ' algebras have'} the first property without the second, the smallest with ${s.min} elements.</p><button data-go>Show the examples</button>` : `<b>${head}?</b><p>Open here. ${s.u ? num(s.u) + ' algebras could still be counterexamples.' : 'Every algebra in the atlas agrees with it.'}</p><button data-go>Show the question</button>`;
+  $('cell').innerHTML = s.s === 't' ? `<b>${head}</b><p>Yes. ${reasons(by | BIT[p], BIT[q]).map((i) => esc(THEOREMS[i][2] || 'short argument')).join('; ')}</p><button data-go>Show the theorems</button>` : s.f ? `<b>${head}?</b><p>No. A product of algebras of the atlas has the first property without the second.</p><button data-go>Show the factors</button>` : s.s === 'e' ? `<b>${head}?</b><p>No. ${s.c === 1 ? 'One algebra has' : num(s.c) + ' algebras have'} the first property without the second, the smallest with ${s.min} elements.</p><button data-go>Show the examples</button>` : `<b>${head}?</b><p>Open here. ${s.u ? num(s.u) + ' algebras could still be counterexamples.' : 'Every algebra in the atlas agrees with it.'}</p><button data-go>Show the question</button>`;
 }
 $('grid').onclick = (e) => { const b = e.target.closest('button'); if (b) { cell = [b.dataset.p, b.dataset.q]; map(); $('grid').querySelector('.on')?.focus({ preventScroll: true }); } };
 $('cell').onclick = (e) => { if (e.target.closest('[data-go]')) setQuery([cdOnly && 'cd', cell[0]], [cell[1]]); };
 $('m-all').onclick = () => { cdOnly = false; map(); }; $('m-cd').onclick = () => { cdOnly = true; map(); };
 
 /* ---------- open questions ---------- */
-const NOTE = { '−cp es': 'It is a theorem when the subdirectly irreducible members are closed under subalgebras (<a href="https://arxiv.org/abs/2402.14745">Carai, Kurtzhals and Moraschini</a>, Theorem 6.1). The variety of all lattices has surjective epimorphisms and is not arithmetical, but no finite algebra generates it. The question is whether finite generation alone is enough.',
+const NOTE = {
   'ap −cep': 'It is a theorem for residually small congruence modular varieties (<a href="https://www.ams.org/journals/proc/1988-103-02/S0002-9939-1988-0943041-2">Bergman and McKenzie</a>). Whether residual smallness alone is enough is a problem of W. Taylor, which <a href="https://arxiv.org/abs/1112.3864">Ouwehand</a> still calls open in 2011.' };
 const gapHtml = (g, cd) => { const y = g.l.filter((k) => k[0] !== '−'), n = g.l.filter((k) => k[0] === '−').map((k) => k.slice(1)), pre = y.map((k) => P[k][1]), t = pre.length ? pre.map((s, i) => (i ? low(s) : s)).join(' and ') + ' ⇒ ' + n.map((k) => low(P[k][1])).join(' or ') : 'Always ' + n.map((k) => low(P[k][1])).join(' or ');
   return `<div class="gap"><div><h3>${esc(t)}?</h3><p class="sm">True of ${num(g.test)} algebras${g.test ? '' : ', so nothing here tests it'}. ${g.may ? num(g.may) + ' could still be counterexamples.' : 'No algebra here is undecided.'}</p>${NOTE[g.l.join(' ')] ? `<p>${NOTE[g.l.join(' ')]}</p>` : ''}</div><button data-y="${[cd ? 'cd' : '', ...y].filter(Boolean).join(' ')}" data-n="${n.join(' ')}">${g.may ? 'Candidates' : 'Search'}</button></div>`; };
-$('g-cd').innerHTML = GAPS.cd.map((g) => gapHtml(g, true)).join(''); $('g-all').innerHTML = GAPS.pairs.map((g) => gapHtml(g)).join('');
+$('g-cd').innerHTML = GAPS.cd.map((g) => gapHtml(g, true)).join('') || `<p>No question is left here. Every combination of these properties is excluded by the theorems, or an algebra of the atlas or a product of its algebras has it. The first version of the atlas asked these two questions. The <a href="${PROOFS}">proofs</a> of the answers are in the source and have not been peer reviewed.</p><div class="gap"><div><h3>Surjective epimorphisms ⇒ arithmetical?</h3><p>No. A five-element algebra refutes it. It is a theorem when the subdirectly irreducible members are closed under nontrivial subalgebras (<a href="https://arxiv.org/abs/2402.14745">Carai, Kurtzhals and Moraschini</a>, Theorem 6.1).</p></div><button data-y="cd es" data-n="ar">Show it</button></div><div class="gap"><div><h3>Amalgamation property ⇒ subdirectly irreducibles closed under subalgebras?</h3><p>No. The ortholattice O₆ is one of the counterexamples.</p></div><button data-y="cd ap" data-n="cl">Show them</button></div>`; $('g-all').innerHTML = GAPS.pairs.map((g) => gapHtml(g)).join('');
 $('v-open').onclick = (e) => { const b = e.target.closest('button'); if (b) setQuery(b.dataset.y.split(' '), b.dataset.n.split(' ')); };
 
 /* ---------- contents ---------- */
@@ -130,7 +145,7 @@ show();
   const j = await (await fetch('patterns.json')).json(); pats = j.map(([ry, rn, x]) => { const c = closure(ry, rn); return { ry, rn, y: c.y, n: c.n, x }; }); stat = pats.map(() => ({ c: 0, min: 99 }));
   const res = await fetch('algebras.csv'), rd = res.body.getReader(), D = new TextDecoder(); let txt = '', got = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; got += value.length; txt += D.decode(value, { stream: true }); if ($('prog')) $('prog').textContent = num(Math.round(got / 1000)) + ' KB'; }
   const cnt = {}, L = []; for (const l of (txt + D.decode()).split('\n').slice(1)) { if (!l) continue; const [k, n, t, p] = l.split(',', 4); const r = { id: L.length, k, n: +n, t, p: +p, i: (cnt[k] = (cnt[k] ?? -1) + 1) };
-    if (k === 'example') { const rest = l.split(',').slice(4).join(','), m = /^"((?:[^"]|"")*)",(.*)$/.exec(rest); r.name = m[1].replace(/""/g, '"'); r.ops = m[2]; } const s = stat[r.p]; s.c++; s.min = Math.min(s.min, r.n); L.push(r); }
+    if (k === 'example' || k === 'built') { const rest = l.split(',').slice(4).join(','), m = /^"((?:[^"]|"")*)",(.*)$/.exec(rest); r.name = m[1].replace(/""/g, '"'); r.ops = m[2]; } const s = stat[r.p]; s.c++; s.min = Math.min(s.min, r.n); L.push(r); }
   alg = L; show();
 } catch (e) { $('answer').innerHTML = '<div class="ver"><b>The algebras did not load</b><p>Reload the page to try again.</p></div>'; } })();
 }
