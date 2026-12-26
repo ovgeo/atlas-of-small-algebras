@@ -47,6 +47,33 @@ const normal = (f) => f[0] === 0 && f.every((v, x) => R(f.length).every((y) => f
 const bin = (n, name = '·') => (i) => ({ n, ops: [{ name, ar: 2, t: digits(i, n, n * n) }] });
 const chainOps = (n) => [{ name: '∨', ar: 2, t: R(n * n).map((i) => Math.max((i / n) | 0, i % n)) }, { name: '∧', ar: 2, t: R(n * n).map((i) => Math.min((i / n) | 0, i % n)) }];
 const cell = (A, x, y) => A.ops[0].t[x * A.n + y];
+// algebras made to answer a question of the atlas
+const op = (name, n, ar, f) => ({ name, ar, t: digitsAll(n, ar).map((a) => f(...a)) });
+// The subsets of a k-element set, with the empty set doubled to 0 and 1; the nonempty subset with mask m is m + 1. Where a Boolean operation gives the empty set, it returns the first argument that is 0 or 1.
+// s(x,y,z,w) = z if x ≠ y and z, w lie in one block of the smallest congruence, and w otherwise. The proofs are in PROOFS.md.
+const doubled = (k) => { const n = (1 << k) + 1, F = (1 << k) - 1, m = (x) => (x < 2 ? 0 : x - 1), up = (v, a) => (v ? v + 1 : a.find((x) => x < 2));
+  const nu = (...a) => { const e = a.find((x) => a.filter((y) => y === x).length >= k); return e !== undefined ? e : up(R(k).reduce((s, i) => s | ((a.filter((x) => (m(x) >> i) & 1).length > 1) << i), 0), a); };
+  return [op('→', n, 2, (x, y) => up((F ^ m(x)) | m(y), [y, x])), op('m', n, k + 1, nu), op('s', n, 4, (x, y, z, w) => (x !== y && z < 2 && w < 2 ? z : w))]; };
+// The same with three copies 0, 1, 2 of the empty set, so that the subset with mask m is m + 2. Now s and t make the algebra simple: t(x,y,w) is the third copy when x, y are two different ones, and w otherwise.
+const tripled = (k) => { const n = (1 << k) + 2, F = (1 << k) - 1, m = (x) => (x < 3 ? 0 : x - 2), up = (v, a) => (v ? v + 2 : a.find((x) => x < 3)), zz = (x, y) => x !== y && x < 3 && y < 3;
+  const nu = (...a) => { const e = a.find((x) => a.filter((y) => y === x).length >= k); return e !== undefined ? e : up(R(k).reduce((s, i) => s | ((a.filter((x) => (m(x) >> i) & 1).length > 1) << i), 0), a); };
+  return [op('→', n, 2, (x, y) => up((F ^ m(x)) | m(y), [y, x])), op('m', n, k + 1, nu), op('t', n, 3, (x, y, w) => (zz(x, y) ? 3 - x - y : w)), op('s', n, 4, (x, y, z, w) => (zz(x, y) ? z : w))]; };
+const BUILT = [
+  () => ({ name: 'Four-element implication algebra with 0 doubled', n: 5, ops: doubled(2) }),
+  () => ({ name: 'Four-element implication algebra with 0 tripled', n: 6, ops: tripled(2) }),
+  () => { const J = (x, y) => (x === y || !y ? x : !x ? y : 5), M = (x, y) => (x === y || y === 5 ? x : x === 5 ? y : 0), at = (x) => x > 0 && x < 5; // atoms 1 to 4, top 5
+    return { name: 'Lattice M₄ with a fourth-atom operation', n: 6, ops: [op('∨', 6, 2, J), op('∧', 6, 2, M), op('0', 6, 0, () => 0), op('1', 6, 0, () => 5), op('t', 6, 4, (x, y, z, w) => (at(x) && at(y) && at(z) && x !== y && y !== z && x !== z ? 10 - x - y - z : w))] }; },
+  () => ({ name: 'Eight-element implication algebra with 0 doubled and constants', n: 9, ops: [...doubled(3), ...R(7).map((i) => op('c' + (i + 1), 9, 0, () => i + 2))] }),
+  () => { // 2² with each atom replaced by a copy of 2²: 0, the blocks 1+j and 5+j for j in 0..3 (bottom, two atoms, top), and 9
+    const bl = (x) => (x === 0 ? 0 : x === 9 ? 3 : x < 5 ? 1 : 2), J = (x, y) => (bl(x) === bl(y) ? (x % 9 ? 4 * bl(x) - 3 + ((x - 4 * bl(x) + 3) | (y - 4 * bl(x) + 3)) : x) : !x ? y : !y ? x : 9), M = (x, y) => (bl(x) === bl(y) ? (x % 9 ? 4 * bl(x) - 3 + ((x - 4 * bl(x) + 3) & (y - 4 * bl(x) + 3)) : x) : x === 9 ? y : y === 9 ? x : 0);
+    const mid = (x) => bl(x) === 1 || bl(x) === 2, lo = (x) => 4 * bl(x) - 3;
+    return { name: 'Four-element lattice with both atoms doubled twice', n: 10, ops: [op('∨', 10, 2, J), op('∧', 10, 2, M), op('0', 10, 0, () => 0), op('1', 10, 0, () => 9), op('c', 10, 1, (x) => (mid(x) && (x - lo(x) === 1 || x - lo(x) === 2) ? 2 * lo(x) + 3 - x : x)),
+      op('p', 10, 3, (x, y, z) => (x !== y && bl(x) === bl(y) && mid(z) ? lo(z) : z)), op('q', 10, 3, (x, y, z) => (x !== y && bl(x) === bl(y) && mid(z) ? lo(z) + 3 : z)), op('s', 10, 4, (x, y, z, w) => (x !== y && bl(z) === bl(w) ? z : w))] }; },
+  () => { const le = (x, y) => x === y || x === 0 || y === 4 || (y === 3 && x < 3), M = (x, y) => (le(x, y) ? x : le(y, x) ? y : 0), J = (x, y) => (le(x, y) ? y : le(y, x) ? x : 3), r = (x) => (x === 4 ? 3 : x); // 2² with a new top 4
+    const imp = (x, y) => R(5).filter((z) => le(M(x, z), y)).reduce((p, q) => J(p, q));
+    return { name: 'Four-element Boolean lattice with a new top', n: 5, ops: [op('∨', 5, 2, J), op('∧', 5, 2, M), op('0', 5, 0, () => 0), op('g', 5, 3, (x, y, z) => (z === 4 ? imp(x, y) : r(imp(r(x), r(y)))))] }; },
+  () => ({ name: 'Eight-element implication algebra with 0 tripled and constants', n: 10, ops: [...tripled(3), ...R(7).map((i) => op('c' + (i + 1), 10, 0, () => i + 3))] }),
+];
 const KINDS = {
   groupoid: ['Groupoids', 'one binary operation, 2 and 3 elements', () => [...dedupe(R(16).map(bin(2))), ...dedupe(R(19683).map(bin(3)))]],
   semigroup: ['Semigroups', 'associative, 4 elements', () => dedupe(models('(x·y)·z=x·(y·z)', 4, ['·']))],
@@ -66,6 +93,7 @@ const KINDS = {
   modal: ['Modal algebras', 'complex algebras of frames with 3 and 4 points', () => [3, 4].flatMap((k) => boolDedupe(k, R(2 ** (k * k)).map((i) => dia(k, i))).map((f) => boolean(k, f, '◇')))],
   mono: ['Monotone Boolean algebras', 'a monotone operation that is not normal additive, 8 elements', () => boolDedupe(3, monotone(3)).filter((f) => !normal(f)).map((f) => boolean(3, f, 'f'))],
   example: ['Workbench examples', 'the named algebras with up to 16 elements', () => Object.values(E.EXL).flat().map((x) => ({ ...x[3](), name: x[0], known: x[0] })).filter((A) => A.n > 1 && A.n <= 16)],
+  built: ['Built for a question', 'made to refute an implication', () => BUILT.map((f) => f())],
 };
 module.exports = { KINDS, E, Q, R };
 if (require.main === module) for (const [k, [t, d, f]] of Object.entries(KINDS)) { const s = Date.now(), L = f(), c = {}; L.forEach((A) => (c[A.n] = (c[A.n] || 0) + 1)); console.log(k, L.length, JSON.stringify(c), Date.now() - s + 'ms'); }
