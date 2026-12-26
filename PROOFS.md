@@ -9,6 +9,8 @@ For finitely generated congruence distributive varieties, the first version of t
 - **Do surjective epimorphisms imply arithmetical?** No. The five-element algebra of section 4 generates a congruence distributive variety with a majority term, the CEP, the amalgamation property and surjective epimorphisms that is not congruence permutable. Carai, Kurtzhals and Moraschini (arXiv:2402.14745, Theorem 6.1) prove the implication when the SI members are closed under nontrivial subalgebras.
 - **Does the amalgamation property imply that the SI members are closed under nontrivial subalgebras?** No. The variety of the six-element ortholattice O₆ has the amalgamation property, and O₆ has a four-element Boolean subalgebra, which is not SI. The atlas has more examples with 8 elements, and one with 5.
 
+**What was known.** Without "finitely generated" both kinds of counterexample are known. The variety of all lattices is congruence distributive, has surjective epimorphisms and is not congruence permutable (Carai, Kurtzhals and Moraschini, Remark 6.4). The variety of all groups has the strong amalgamation property and not the CEP (Metcalfe, arXiv:2512.00924, Examples 11 and 20); compare section 8. The searches of 26 December 2026 found no finitely generated example of either kind in the literature. They were not exhaustive.
+
 ## 2. Products
 
 For finite 𝔄 and 𝔅 let 𝔄⊗𝔅 be the algebra on A×B with the operations of 𝔄 on the first coordinate (and the second coordinate of the first argument), those of 𝔅 likewise on the second, and d((a,b),(a′,b′)) = (a,b′). A constant is replaced by a constant unary operation. By the identities of d, every member of V(𝔄⊗𝔅) is C×D with C in V(𝔄) and D in V(𝔅), and subalgebras, congruences and homomorphisms split in the same way.
