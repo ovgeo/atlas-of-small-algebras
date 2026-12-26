@@ -45,7 +45,7 @@ const boolLab = (n) => { const k = Math.log2(n); return rg(n).map((x) => (x === 
 function full(r) { // the algebra with all its operations
   const k = KI[r.k], sig = (r.ops || k.ops).split(' ').map((s) => { const j = s.lastIndexOf('/'); return [s.slice(0, j), +s.slice(j + 1)]; }), n = r.n, own = r.t.split('|').map((s) => [...s].map((c) => parseInt(c, 36)));
   const fx = FIX[r.k] || 0, two = (g) => rg(n * n).map((i) => g((i / n) | 0, i % n)), T = fx === 2 ? [two(Math.max), two(Math.min)] : fx === 5 ? [two((x, y) => x | y), two((x, y) => x & y), rg(n).map((x) => (n - 1) ^ x), [0], [n - 1]] : [];
-  return { n, name: r.name || `${k.title}, no. ${r.i + 1}`, labels: fx === 5 ? boolLab(n) : null, ops: sig.map(([name, ar], j) => ({ name, ar, t: j < fx ? T[j] : own[j - fx] })) };
+  return { n, name: r.name || `${k.title}, no. ${r.i + 1}`, labels: fx === 5 ? boolLab(n) : null, ops: sig.slice(0, fx + own.length).map(([name, ar], j) => ({ name, ar, t: j < fx ? T[j] : own[j - fx] })) };
 }
 function table(A, o) { const L = A.labels || rg(A.n), n = A.n;
   if (o.ar === 0) return `<div><p class="pl">${esc(o.name)} = ${L[o.t[0]]}</p></div>`;
@@ -69,7 +69,7 @@ function profile(r) { const p = pats[r.p], yes = [], no = [], un = []; for (cons
   for (const [k, name] of EXTRA) { const v = k === 'sm' ? (p.y & BIT.sm ? 'y' : 'n') : p.x[XI[k]]; (v === 'y' ? yes : v === 'n' ? no : un).push(name); }
   const all = [...yes, ...no].some((s) => s.endsWith('*'));
   return `<p class="pl"><b>Holds:</b> ${yes.map(esc).join(', ') || 'none'}</p><p class="pl"><b>Fails:</b> ${no.map(esc).join(', ') || 'none'}</p>${un.length ? `<p class="pl"><b>Undecided:</b> ${un.map(esc).join(', ')}</p>` : ''}${all ? '<p class="sm">* follows from the theorems; it was not decided directly.</p>' : ''}`; }
-const card = (r) => `<div class="card"><h3>${esc(r.name || KI[r.k].title + ', no. ' + num(r.i + 1))}</h3><p class="sm" style="margin:0">${r.n} elements${r.name ? '' : ', ' + esc(KI[r.k].desc)}</p>${draw(r)}<details><summary>All its properties</summary>${profile(r)}</details><p class="pl"><a data-w="${r.id}" href="https://ovgeo.github.io/finite-algebra-workbench/">Open in the workbench, with reasons</a></p></div>`;
+const card = (r) => `<div class="card"><h3>${esc(r.name || KI[r.k].title + ', no. ' + num(r.i + 1))}</h3><p class="sm" style="margin:0">${r.n} elements${r.name ? '' : ', ' + esc(KI[r.k].desc)}</p>${draw(r)}<details><summary>All its properties</summary>${profile(r)}</details><p class="pl" style="margin-top:12px"><a class="btn" data-w="${r.id}" href="https://ovgeo.github.io/finite-algebra-workbench/">Open in the workbench</a></p></div>`;
 
 /* ---------- links that the workbench can read ---------- */
 async function link(r) { const A = full(r), d = { m: 'Atlas: ' + A.name, n: A.n, ...(A.labels ? { l: A.labels } : {}), o: A.ops.map((o) => [o.name, o.ar, o.t.map((v) => v.toString(36)).join('')]) };
