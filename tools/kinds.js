@@ -73,6 +73,12 @@ const BUILT = [
     const imp = (x, y) => R(5).filter((z) => le(M(x, z), y)).reduce((p, q) => J(p, q));
     return { name: 'Four-element Boolean lattice with a new top', n: 5, ops: [op('∨', 5, 2, J), op('∧', 5, 2, M), op('0', 5, 0, () => 0), op('g', 5, 3, (x, y, z) => (z === 4 ? imp(x, y) : r(imp(r(x), r(y)))))] }; },
   () => ({ name: 'Eight-element implication algebra with 0 tripled and constants', n: 10, ops: [...tripled(3), ...R(7).map((i) => op('c' + (i + 1), 10, 0, () => i + 3))] }),
+  // the pair (a, b) is 2a + b: two sorts of elements, and one commutative operation from the first sort to the second
+  () => ({ name: 'Two sorts with a free commutative operation', n: 4, ops: [op('d', 4, 2, (x, y) => (x & 2) | (y & 1)), op('g', 4, 2, (x, y) => (x & 2) | ((x & y) >> 1))] }),
+  () => ({ name: 'Four-element algebra with zero and one', n: 4, ops: [op('+', 4, 2, (x, y) => (!y ? x : !x ? y : 1)), op('·', 4, 2, (x, y) => (y === 1 ? x : 0)), op('0', 4, 0, () => 0), op('1', 4, 0, () => 1)] }),
+  () => ({ name: 'Minimal groupoid with constants', n: 3, ops: [op('·', 3, 2, (x, y) => (y === 1 ? x : y === 2 && x === 1 ? 1 : 0)), ...R(3).map((i) => op('c' + i, 3, 0, () => i))] }),
+  () => ({ name: 'Minimal algebra with zero and one', n: 3, ops: [op('+', 3, 2, (x, y) => (x && y ? 2 : x + y)), op('·', 3, 2, (x, y) => (y === 1 ? x : y)), ...R(3).map((i) => op('c' + i, 3, 0, () => i))] }),
+  () => ({ name: 'Group 2³ with two unary operations', n: 8, ops: [op('+', 8, 2, (x, y) => x ^ y), op('u', 8, 1, (x) => (x & 1) << 1), op('v', 8, 1, (x) => (x & 1) << 2)] }),
 ];
 const KINDS = {
   groupoid: ['Groupoids', 'one binary operation, 2 and 3 elements', () => [...dedupe(R(16).map(bin(2))), ...dedupe(R(19683).map(bin(3)))]],

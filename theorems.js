@@ -24,7 +24,7 @@ const PROPS = [
   ['ti', 'Transferable injections', 'TI', 'Every span with one injective leg can be completed with the opposite leg injective.', 'Maehara interpolation.'],
 ];
 const HAND = [
-  ['un', 'All basic operations of 𝔄 have at most one argument'],
+  ['un', 'Every basic operation of 𝔄 depends on at most one argument'],
   ['sl', '𝔄 is a semilattice, with no other operation'],
   ['pj', 'Every basic operation of 𝔄 is a projection'],
   ['sm', '𝔄 is simple'],
@@ -36,6 +36,7 @@ const BS = 'Burris–Sankappanavar', CB = 'Bergman, Universal Algebra', HM = 'Ho
 const KM = ['Kiss–Márki–Pröhle–Tholen 1983', 'https://tholen.mathstats.yorku.ca/files/2022/09/kmpt_pp79-111.pdf'], KV = ['Kozik–Krokhin–Valeriote–Willard, Characterizations of several Maltsev conditions', 'https://ms.mcmaster.ca/~matt/publications/MaltsevPaper.pdf'];
 const KS = ['Kearnes–Szendrei, The relationship between two commutators', 'https://spot.colorado.edu/~kearnes/Papers/affabfix.pdf'], MV = ['Kearnes–Szendrei, A characterization of minimal locally finite varieties', 'https://spot.colorado.edu/~kearnes/Papers/minimal.pdf'];
 const BK = 'https://www.ams.org/journals/proc/1988-103-02/S0002-9939-1988-0943041-2', CV = 'https://arxiv.org/abs/1506.07501';
+const PR = 'https://github.com/ovgeo/atlas-of-small-algebras/blob/main/PROOFS.md';
 // [premises, conclusion, source, link, argument, what is still to be checked in a book we do not have]. A leading − negates. Conclusion '' means that the premises exclude each other.
 const THEOREMS = [
   ['cd', 'cm', BS + ' I 3.4'],
@@ -51,6 +52,8 @@ const THEOREMS = [
   ['ab sd', '', KV[0] + ', Table 1', KV[1], 'A nontrivial locally finite abelian variety has only the types 1 and 2, and SD∧ excludes both.', HM + ', on the types of abelian algebras'],
   ['ab cm', 'cp', BS + ' II 13.4 and the remark after its proof', '', 'Abelian and congruence modular varieties are affine. Bergman proves this for congruence permutable varieties (7.35).'],
   ['ab ty', 'cp', KS[0] + ', Theorem 4.8 and Corollary 5.6', KS[1], 'A locally finite variety with a Taylor term has a weak difference term, so its abelian algebras are affine. Here all members are abelian, so the term is a Maltsev term.', HM + ', Theorem 9.6'],
+  ['ab', 'es', 'With Kiss–Valeriote 1993; PROOFS.md, section 9', 'https://experts.mcmaster.ca/scholarly-works/282919', 'A proper subalgebra D of C is a block of a congruence θ of C. The quotient map onto C/θ and the constant map to the element D agree on D only, so D is not epic.'],
+  ['ab fh', '', 'With Kiss–Valeriote 1993; PROOFS.md, section 9', 'https://experts.mcmaster.ca/scholarly-works/282919', 'The diagonal of 𝔄² would be a block of a product congruence.'],
   ['ab', 'cep', 'Kiss–Valeriote, Abelian algebras and the Hamiltonian property, J. Pure Appl. Algebra 87 (1993)', 'https://experts.mcmaster.ca/scholarly-works/282919', 'A locally finite variety is abelian iff every subalgebra of a member is a block of a congruence, and such varieties have the CEP.'],
   ['ab cm', 'sap', '', '', 'The variety is affine. Fix an element of the common subalgebra as zero and take the pushout of modules, which is a strong amalgam.'],
   ['ab cm', 'cl', '', '', 'The variety is affine. Fix an element of the subalgebra as zero: a submodule with more than one element contains the smallest nonzero submodule.'],
@@ -62,6 +65,9 @@ const THEOREMS = [
   ['cd ss cl', 'cep', BS + ' IV§11, Exercise 8 (Day); ' + FM[0] + ', Corollary 2.5 (Davey)', FM[1], 'Subalgebras of the subdirectly irreducible members are simple, so these members have the CEP, and in a finitely generated congruence distributive variety that is enough. ' + CB + ' 5.16 proves exactly this statement.'],
   ['cd ss cep', 'cl', CB + ', remark after 5.14', '', 'A subalgebra of a simple algebra with the CEP is simple or trivial.'],
   ['ar ss cl', 'dv', 'With ' + BS + ' IV 10.1 and 10.4', '', 'The finitely many subdirectly irreducible members are hereditarily simple, so the argument of IV 10.7 for one quasiprimal algebra gives them a common discriminator term.'],
+  ['cp ss', 'dr', CB + ' 6.3, with PROOFS.md, section 9', PR, 'Every finite member is a product of simple algebras, and there are finitely many of these.'],
+  ['cp ss fh', 'cd', CB + ' 6.3, with PROOFS.md, section 9', PR, 'Every finite member is a product of simple algebras, and its congruences are product congruences, so they form a Boolean lattice.'],
+  ['dr fh', 'cd', CB + ' 7.9 and 7.56 (McKenzie), with PROOFS.md, section 9', PR, 'Subdirectly irreducible members are simple or abelian. An abelian one is affine, and its square has a congruence that is not a product.'],
   ['dr', 'cp', BS + ' IV 13.7 and ' + CB + ' 7.9 (McKenzie)'], ['cd dr', 'ss', BS + ' IV 13.8 and ' + CB + ' 7.11 (Burris)'], ['ar ss', 'dr', BS + ' IV 13.8 and ' + CB + ' 7.2'],
   ['cd', 'fh', BS + ' IV 11.10'],
   ['edpc', 'cd', 'Köhler–Pigozzi 1980', 'https://doi.org/10.1007/BF02483100', '', 'the paper itself'], ['edpc', 'cep', 'Köhler–Pigozzi 1980; Campercholi–Vaggione, arXiv:1506.07501, Proposition 15', CV],
@@ -75,8 +81,10 @@ const THEOREMS = [
   ['cd mn', 'cl', '', '', 'The one subdirectly irreducible member S has no proper nontrivial subalgebra, since that would have a smaller subdirectly irreducible quotient.'],
   ['cd mn', 'ap', 'With ' + FM[0] + ', Corollary 3.4', FM[1], 'S is simple and has no proper nontrivial subalgebra. Spans over S are completed by automorphisms, and spans over a trivial algebra by constant maps.'],
   ['ar mn', 'es', 'With Campercholi; ' + FM[0] + ', Theorem 4.5', FM[1], 'The only proper subalgebras of S are single elements {a}, and the identity and the constant map to a agree there. So S has no proper epic subalgebra.'],
-  ['un', 'ab', '', '', 'Every term depends on at most one variable, so the term condition holds.'],
+  ['cm mn −ab', 'cd', 'PROOFS.md, section 9', PR, 'A smallest nontrivial member is simple, not abelian, and has only trivial proper subalgebras. All its subpowers are neutral, so their congruence lattices are distributive.'],
+  ['un', 'ab', '', '', 'Every term depends on at most one variable in V(𝔄), so the term condition holds.'],
   ['un', 'cep', '', '', 'A congruence of a subalgebra, together with equality outside it, is a congruence.'],
+  ['un', 'cl', 'PROOFS.md, section 9', PR, 'A congruence of a subalgebra, together with equality outside it, is a congruence, so it contains the monolith.'],
   ['un', 'sap', '', '', 'The union of the two extensions over the common subalgebra is again in the variety, since every element lies in one of the two.'],
   ['sl', 'cep', KM[0] + ', table', KM[1]], ['sl', 'sap', 'Horn–Kimura 1971; ' + KM[0] + ', table', KM[1]],
   ['sl', 'sd', KV[0] + ', Table 1', KV[1], 'Semilattices have type 5 only.', HM + ', Theorem 9.10'],

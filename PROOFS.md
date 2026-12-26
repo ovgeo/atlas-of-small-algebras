@@ -79,3 +79,50 @@ Now s(u,v,z,d) has the value of z at pᵢ and agrees with d elsewhere, for all z
 ## 7. The congruence distributive case is complete
 
 With these algebras, the theorems on the page and the products of section 2, every combination of the 21 properties that includes congruence distributivity is either excluded by the theorems or realised by an algebra or a product of algebras of the atlas. `tools/complete.js` checks this. It rests on the verdicts of the engine, on the arguments above and on the cited theorems.
+
+## 8. Without congruence distributivity: five small algebras
+
+`tools/small.js` looks through small members of V(𝔄) for a failure of a property. One failure decides the property, so what it finds is proved, and what it does not find stays undecided. "By search" below means a failure found in this way; `node small.js built` repeats these searches.
+
+**Strong amalgamation does not imply the CEP.** On pairs of bits let d((a,b),(a′,b′)) = (a,b′) and g((a,b),(a′,b′)) = (a, a∧a′). By the identities of d each member of V is a product X×Y, and g is given by a commutative operation f : X×X → Y. Every such structure with X, Y nonempty is in V: a term is either a variable of its sort or f(xᵢ,xⱼ), and xᵢ∧xⱼ separates all of these except f(xᵢ,xⱼ) = f(xⱼ,xᵢ).
+
+- *Strong amalgamation*: for extensions X₁, X₂ of X₀ and Y₁, Y₂ of Y₀ take the unions, let f be as given on X₁×X₁ and X₂×X₂, and give it any fixed value of Y₀ (symmetrically) on the other pairs.
+- *No CEP*: let X = {a,a′,b} and Y = {u,v} with f(a,b) = u, f(a′,b) = v and f = u otherwise. The subalgebra ({a,a′},Y) has the congruence that identifies only a and a′. In the whole algebra this forces u = v.
+
+So AP and SAP imply neither the CEP nor transferable injections. This variety has arbitrarily large SI members, so it says nothing about Taylor's problem, whether AP and residual smallness together imply the CEP.
+
+**The Fraser–Horn property does not imply a Taylor term, nor congruence modularity.** Let 𝔄 = {0,1,2,3} with constants 0, 1, where x+0 = 0+x = x, x·1 = x, x·0 = 0, every other sum is 1 and every other product is 0.
+
+- *Fraser–Horn*: let θ be a congruence of B×C and (b,c) θ (b′,c′). Multiply by (1,0) and add (0,c). This gives (b,c) θ (b′,c), and likewise in the other coordinate. So θ is a product congruence.
+- *No Taylor term*: the equivalence μ with the single nontrivial block {2,3} is a congruence, and the algebra has type 1 there. In detail, let p be a polynomial that maps {2,3}² into {2,3}. If p = q+r with q, r not constantly 0, then q and r are, modulo μ, constant on {2,3}², and q+r = 1 where neither is 0. So one of them is 0 and p is the other. If p = q·r, then r = 1 and p = q. So p depends on at most one variable. An idempotent term maps {2,3}ⁿ into {2,3}, because μ is a congruence, so there it is a projection and cannot be a Taylor term.
+
+**Minimal does not imply semisimple, CEP, AP, TI, or that the SI members are closed under subalgebras.** Let 𝔄 be finite and simple, with every element a constant, and with a term x·y with x·1 = x and x·0 = 0. *Then V(𝔄) is minimal*: the constants of a member B form a quotient of 𝔄. If it is 𝔄, then B generates V(𝔄). Otherwise 0 = 1 in B, so x = x·1 = x·0 = 0 and B is trivial.
+
+- Let 𝔄 = {0,1,2} with x·1 = x, 1·2 = 1 and all other products 0. By search, V(𝔄) is not semisimple and fails the CEP. *It fails the AP.* The identity (uv)w = (uw)v holds. Suppose that B has x, f with xf = 2f ≠ 0, that C has x, z with xz = x and 2z = 0, and that 0, 1, 2, x form the same algebra in both. In an amalgam let y = xf = 2f. Then yz = (xf)z = (xz)f = xf = y, and yz = (2f)z = (2z)f = 0f = 0, so y = 0, a contradiction. `tools/built.js` gives such B and C with 6 and 5 elements, as quotients of the free algebra on two generators.
+- Let 𝔄 = {0,1,2} with x+0 = 0+x = x and every other sum 2, and x·1 = x, x·0 = 0, x·2 = 2. V(𝔄) has the Fraser–Horn property by the argument above. By search it is not semisimple, it fails the CEP, and an SI member with 6 elements has a nontrivial subalgebra that is not SI. The engine finds SD∧ and no congruence modularity, so the Fraser–Horn property with SD∧ or with a Taylor term does not imply modularity either.
+
+**Abelian and congruence permutable does not imply directly representable.** Take the group 2³ with u(a,b,c) = (0,a,0) and v(a,b,c) = (0,0,a). It is a faithful module over the ring F₂[u,v]/(u,v)², so it generates the variety of all modules over this ring. These include all pairs of linear maps V₁ ⇉ V₂ over F₂, and by Kronecker there are indecomposable ones of every size.
+
+## 9. Theorems added without congruence distributivity
+
+Kiss and Valeriote (J. Pure Appl. Algebra 87, 1993) prove that a locally finite variety is abelian iff every subalgebra of a member is a block of a congruence.
+
+**Abelian ⇒ surjective epimorphisms.** Let D be a proper subalgebra of C, and a block of θ. As D is closed under the operations, {D} is a one-element subalgebra of C/θ, so the constant map C → {D} is a homomorphism. It agrees with C → C/θ exactly on D. So D is not epic. ∎
+
+**Abelian excludes Fraser–Horn.** The diagonal of 𝔄² would be a block of a congruence θ₁×θ₂. Then any a, b in 𝔄 satisfy a θ₁ b and a θ₂ b, so θ₁×θ₂ has one block, and the diagonal is all of 𝔄². ∎
+
+**Operations that depend on at most one argument ⇒ SI members closed under subalgebras.** Let A ≤ B with B SI and |A| > 1. A nontrivial congruence of A together with equality outside A is a congruence of B, so it contains the monolith of B. The monolith therefore lies in A², and it is the monolith of A. ∎
+
+**Congruence permutable and semisimple ⇒ directly representable.** Every finite member is a subdirect product of finite simple algebras, and so a product of some of them (Bergman 6.3). It remains to see that there are finitely many finite simple members B. If B is abelian, it is affine over a ring whose elements are binary terms, and |B| is at most the size of the free algebra on two generators. If B is not abelian, let B = C/θ with C ≤ 𝔄ᵏ and let ηᵢ be the coordinate kernels. If θ∨α = θ∨β = 1, then 1 = [1,1]∨θ = [θ∨α,θ∨β]∨θ ≤ θ∨(α∧β). As the meet of all ηᵢ is 0, some ηᵢ is below θ, and B is a quotient of a subalgebra of 𝔄. ∎
+
+**Congruence permutable, semisimple and Fraser–Horn ⇒ congruence distributive.** By the last proof every finite member is a product of simple algebras. Its congruences are product congruences, so they form a Boolean lattice. A locally finite variety whose finite members are congruence distributive is so itself. ∎
+
+**Directly representable and Fraser–Horn ⇒ congruence distributive.** The variety is congruence permutable (Bergman 7.9), and each SI member is simple or abelian (7.56). A nontrivial abelian member B is affine, and the equivalence a−b = c−d on B² is a congruence with the diagonal as a block. As above, that is impossible with Fraser–Horn. So V is semisimple, and the last theorem applies. ∎
+
+**Congruence modular and minimal ⇒ abelian or congruence distributive.** Let S be a smallest nontrivial member. It is simple, its proper subalgebras are trivial, and V = V(S). If S is abelian, so is V. Otherwise S is neutral, that is, [γ,γ] = γ for all its congruences.
+
+*A subdirect product C of two neutral algebras is neutral.* Let η₁∧η₂ = 0 be the kernels, γ in Con C and δ = [γ,γ]. As C/η₁ is neutral, γ∨η₁ = δ∨η₁, so by modularity γ = δ∨γ₁ with γ₁ = γ∧η₁. As C/η₂ is neutral, γ₁∨η₂ = [γ₁,γ₁]∨η₂, so by modularity γ₁ = [γ₁,γ₁]∨(γ₁∧η₂) = [γ₁,γ₁] ≤ δ. So γ = δ.
+
+By induction all subalgebras of powers Sᵏ are neutral, and so are their quotients. For a neutral algebra [α,β] = α∧β, since α∧β = [α∧β,α∧β] ≤ [α,β], and the commutator distributes over joins. So all finite members are congruence distributive. ∎
+
+**What stays open here.** For abelian 𝔄 the atlas does not decide whether V(𝔄) must have the amalgamation property, and whether its SI members are closed under subalgebras. Both hold for affine varieties and when every operation depends on at most one argument.
