@@ -129,23 +129,11 @@ const KINDS = [
   "k": "built",
   "title": "Built for a question",
   "desc": "made to refute an implication",
-  "count": 7
+  "count": 12
  }
 ];
 const GAPS = {"cd":[],"pairs":[
-{"l":["ab","−cl"],"test":62,"may":250},
-{"l":["ab","−ap"],"test":273,"may":39},
-{"l":["ab","−es"],"test":273,"may":39},
-{"l":["ab","−sap"],"test":273,"may":39},
-{"l":["ab","−ti"],"test":273,"may":39},
-{"l":["mn","−ss"],"test":11389,"may":130},
-{"l":["mn","−cl"],"test":11389,"may":124},
-{"l":["mn","−cep"],"test":11389,"may":63},
-{"l":["mn","−ap"],"test":11389,"may":63},
-{"l":["mn","−ti"],"test":11389,"may":63},
-{"l":["fh","−cm"],"test":27035,"may":303},
-{"l":["fh","−ty"],"test":27035,"may":266},
-{"l":["ap","−cep"],"test":25052,"may":1969},
-{"l":["ap","−ti"],"test":25052,"may":1969},
-{"l":["sap","−cep"],"test":13162,"may":1969},
-{"l":["sap","−ti"],"test":13162,"may":1969}]};
+{"l":["ab","−cl"],"test":295,"may":13},
+{"l":["ab","−ap"],"test":295,"may":13},
+{"l":["ab","−sap"],"test":295,"may":13},
+{"l":["ab","−ti"],"test":295,"may":13}]};
